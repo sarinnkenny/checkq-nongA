@@ -488,8 +488,15 @@
                     return;
                 }
                 
-                const firebaseConfig = JSON.parse(__firebase_config);
-                app = initializeApp(firebaseConfig);
+                const firebaseConfig = {
+  apiKey: "AIzaSyCN4stAwoT0SxzAIUmt9CGLtacD2_idJtk",
+  authDomain: "yukishiro-q.firebaseapp.com",
+  projectId: "yukishiro-q",
+  storageBucket: "yukishiro-q.firebasestorage.app",
+  messagingSenderId: "283032714458",
+  appId: "1:283032714458:web:266f31032a4d3eea2ab9e3",
+  measurementId: "G-W38VQJB4L7"
+};
                 auth = getAuth(app);
                 db = getFirestore(app);
                 appId = typeof __app_id !== 'undefined' ? __app_id : 'yukishiro-craft-app';
