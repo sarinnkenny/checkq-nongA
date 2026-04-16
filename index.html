@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Yuki shiro 🎀 | เช็คคิวได้เล้ย</title>
-    <!-- เปลี่ยน Google Fonts เป็น Mitr -->
+    <title>Yukishiro 🎀 | Check Q</title>
     <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -27,7 +26,6 @@
         }
 
         body {
-            /* อัปเดต font-family เป็น Mitr */
             font-family: 'Mitr', sans-serif;
             background-color: var(--bg-pink);
             background-image: radial-gradient(var(--pattern-color) 2px, transparent 2px);
@@ -78,7 +76,7 @@
         }
 
         .shop-name {
-            font-size: 26px; /* ปรับขนาดขึ้นเล็กน้อยให้เหมาะกับฟอนต์ Mitr */
+            font-size: 26px;
             font-weight: 600;
             color: var(--primary-pink);
             letter-spacing: 0.5px;
@@ -362,10 +360,11 @@
         .modal-actions {
             display: flex;
             gap: 10px;
+            justify-content: center;
         }
 
         .modal-actions .btn {
-            padding: 10px;
+            padding: 10px 20px;
             font-size: 15px;
             border-radius: 12px;
         }
@@ -379,27 +378,26 @@
 <body>
 
     <div class="app-container">
-        
         <!-- Header -->
         <header>
             <div class="logo-icon">🎀</div>
-            <div class="shop-name">Yuki Shiro</div>
+            <div class="shop-name">Yukishiro</div>
         </header>
 
         <!-- Hero Section -->
         <section class="card hero">
-            <h1>เช็คคิวของทางร้านที่นี่ !</h1>
-            <p>สามารถใส่เลขคิวได้เลยย<br>เช็คจำนวนคิวพิมพ์ YSAM ได้เลย</p>
+            <h1>Check Q</h1>
+            <p>ออกแบบด้วยใจ ใส่ใจทุกรายละเอียด ✨<br>รองานตามคิว คิวนึงภายใน 7 วันค้าบ</p>
             <button class="btn btn-primary" onclick="document.getElementById('queue-input').focus()">
                 🔍 เช็คสถานะคิวงานที่นี่
             </button>
         </section>
 
-        <!-- Check Queue Section (Customer) -->
+        <!-- Check Queue Section -->
         <section class="card queue-section">
             <h2>🏷️ ตรวจสอบสถานะงาน</h2>
             <div class="input-group">
-                <input type="text" id="queue-input" placeholder="กรอกรหัสคิว เช่น YS01" autocomplete="off">
+                <input type="text" id="queue-input" placeholder="กรอกรหัสคิว เช่น Y001" autocomplete="off">
                 <button class="btn btn-search" onclick="checkQueue()">ค้นหา</button>
             </div>
             
@@ -414,23 +412,22 @@
             <p style="margin-bottom: 15px; font-size: 15px; color: var(--text-light);">
                 ต้องการสั่งทำผลงาน หรือสอบถามเพิ่มเติม?
             </p>
-            <a href="https://www.facebook.com/ใส่ชื่อเพจของคุณตรงนี้" target="_blank" class="btn btn-facebook">
-                contact facebook
+            <!-- ใส่ลิงก์ Facebook ของคุณที่ href -->
+            <a href="https://www.facebook.com/apun.sukarsa.2024" target="_blank" class="btn btn-facebook">
+                📱 ติดต่อเราผ่าน Facebook
             </a>
-
-
         </section>
 
         <!-- Admin Toggle -->
         <div class="admin-toggle">
-            <a onclick="toggleAdminArea()">⚙️ For Admin</a>
+            <a onclick="toggleAdminArea()">⚙️ สำหรับผู้ดูแลระบบ</a>
         </div>
 
         <!-- Admin Login Section -->
         <section id="admin-login" class="card admin-login">
             <h2 style="font-size: 18px; margin-bottom: 10px; font-weight: 500;">🔒 ยืนยันตัวตนแอดมิน</h2>
             <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">
-                (ไม่ใช่พื้นที่ในการตรวจสอบคิว <strong>!</strong>)
+                กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบจัดการคิวคับ
             </p>
             <div class="input-group">
                 <input type="password" id="admin-pin" placeholder="กรอกรหัสผ่าน">
@@ -445,7 +442,7 @@
                 <button class="logout-btn" onclick="logoutAdmin()">ออกจากระบบ</button>
             </div>
             <div class="admin-form">
-                <input type="text" id="admin-queue-id" placeholder="รหัสคิว (เช่น P001)">
+                <input type="text" id="admin-queue-id" placeholder="รหัสคิว (เช่น Y001)">
                 <input type="text" id="admin-queue-status" placeholder="สถานะ (เช่น กำลังจัดทำ, จัดส่งแล้ว)">
                 <button class="btn btn-admin" onclick="updateQueue()">บันทึก / อัพเดทสถานะ</button>
             </div>
@@ -470,21 +467,67 @@
         </div>
     </div>
 
-    <script>
+    <!-- ===== เริ่มส่วน JavaScript (ใช้ร่วมกับระบบ Cloud) ===== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // รหัสผ่านของแอดมินตามที่กำหนด
         const ADMIN_PASSWORD = "PP0214";
-        const defaultQueues = {
-            "P001": "กำลังร่างแบบ 📝",
-            "P002": "กำลังลงสี 🎨",
-            "P003": "จัดส่งแล้ว (TH123456789) 📦"
-        };
+        
+        // ตัวแปรเก็บข้อมูล
+        let queuesData = {}; 
+        let app, auth, db, appId;
 
-        let queuesData = JSON.parse(localStorage.getItem('pinkyCraftQueues'));
-        if (!queuesData) {
-            queuesData = defaultQueues;
-            localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
+        // 1. เชื่อมต่อระบบ Cloud Storage ออนไลน์
+        async function initCloud() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.warn("รันในโหมดออฟไลน์: ไม่พบการตั้งค่า Cloud Storage");
+                    return;
+                }
+                
+                const firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                appId = typeof __app_id !== 'undefined' ? __app_id : 'yukishiro-craft-app';
+
+                // ยืนยันตัวตนเพื่อใช้งานฐานข้อมูล
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // ดึงข้อมูลและเฝ้าดูการเปลี่ยนแปลงแบบ Real-time
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    
+                    const queuesRef = collection(db, 'artifacts', appId, 'public', 'data', 'queues');
+                    onSnapshot(queuesRef, (snapshot) => {
+                        const newData = {};
+                        snapshot.forEach((doc) => {
+                            newData[doc.id] = doc.data().status;
+                        });
+                        queuesData = newData; 
+                        
+                        // ถ้าระบบแอดมินเปิดอยู่ ให้รีเฟรชตารางด้วย
+                        if(document.getElementById('admin-panel').classList.contains('active')) {
+                            renderAdminList();
+                        }
+                    }, (error) => {
+                        console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
+                    });
+                });
+            } catch (error) {
+                console.error("Cloud Storage Error:", error);
+            }
         }
+        initCloud(); // เริ่มทำงาน
 
-        // ---------------- Modal Logic ----------------
+        // ---------------- ระบบแจ้งเตือน (Modal) ----------------
         let confirmActionCallback = null;
 
         function showModal(title, desc, isConfirm = false, onConfirm = null) {
@@ -510,11 +553,15 @@
         }
 
         document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-            if(confirmActionCallback) confirmActionCallback();
-            else closeModal();
+            if(confirmActionCallback) {
+                confirmActionCallback();
+                confirmActionCallback = null;
+            } else {
+                closeModal();
+            }
         });
 
-        // ---------------- Customer Functions ----------------
+        // ---------------- ฟังก์ชันสำหรับลูกค้า ----------------
         function checkQueue() {
             const inputField = document.getElementById('queue-input');
             const inputId = inputField.value.trim().toUpperCase();
@@ -523,7 +570,7 @@
             const resultStatus = document.getElementById('result-status');
 
             if (inputId === '') {
-                showModal('ข้อผิดพลาด', 'กรุณากรอกรหัสคิวก่อนนะคะ 🥺');
+                showModal('ข้อผิดพลาด', 'กรุณากรอกรหัสคิวก่อนนะค้าบ 🥺');
                 return;
             }
 
@@ -536,22 +583,18 @@
                     resultStatus.style.backgroundColor = 'var(--primary-pink)';
                 } else {
                     resultText.innerHTML = `ไม่พบรหัสคิว <strong>${inputId}</strong>`;
-                    resultStatus.innerText = 'กรุณาตรวจสอบรหัสอีกครั้งค่ะ 😢';
+                    resultStatus.innerText = 'กรุณาตรวจสอบรหัสอีกครั้งค้าบ 😢';
                     resultStatus.style.backgroundColor = '#9CA3AF';
                 }
                 resultContainer.classList.add('active');
             }, 50);
         }
 
-        function openFacebook() {
-            showModal('เปิดแอปพลิเคชัน', 'ระบบจะนำคุณไปยังหน้า Facebook ของทางร้าน (จำลองการทำงาน)');
-        }
-
-        // ---------------- Admin Functions ----------------
+        // ---------------- ฟังก์ชันสำหรับแอดมิน ----------------
         function toggleAdminArea() {
             const loginPanel = document.getElementById('admin-login');
             const adminPanel = document.getElementById('admin-panel');
-            const isLoggedIn = sessionStorage.getItem('pinkyCraftAdminLoggedIn') === 'true';
+            const isLoggedIn = sessionStorage.getItem('yukishiroAdminLoggedIn') === 'true';
 
             let targetElementToScroll = null;
 
@@ -580,7 +623,7 @@
         function loginAdmin() {
             const pinInput = document.getElementById('admin-pin');
             if (pinInput.value === ADMIN_PASSWORD) {
-                sessionStorage.setItem('pinkyCraftAdminLoggedIn', 'true');
+                sessionStorage.setItem('yukishiroAdminLoggedIn', 'true');
                 document.getElementById('admin-login').classList.remove('active');
                 
                 const adminPanel = document.getElementById('admin-panel');
@@ -593,44 +636,69 @@
                     adminPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }, 100);
             } else {
-                showModal('รหัสผ่านไม่ถูกต้อง', 'กรุณาลองใหม่อีกครั้งค่ะ');
+                showModal('รหัสผ่านไม่ถูกต้อง', 'กรุณาลองใหม่อีกครั้งคับ');
                 pinInput.value = '';
             }
         }
 
         function logoutAdmin() {
-            sessionStorage.removeItem('pinkyCraftAdminLoggedIn');
+            sessionStorage.removeItem('yukishiroAdminLoggedIn');
             document.getElementById('admin-panel').classList.remove('active');
-            showModal('ออกจากระบบ', 'ออกจากระบบผู้ดูแลเรียบร้อยแล้วค่ะ');
+            showModal('ออกจากระบบ', 'ออกจากระบบผู้ดูแลเรียบร้อยแล้วคับ');
         }
 
-        function updateQueue() {
+        async function updateQueue() {
             const idField = document.getElementById('admin-queue-id');
             const statusField = document.getElementById('admin-queue-status');
             const id = idField.value.trim().toUpperCase();
             const status = statusField.value.trim();
 
             if (id === '' || status === '') {
-                showModal('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลรหัสคิวและสถานะให้ครบถ้วนค่ะ');
+                showModal('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลรหัสคิวและสถานะให้ครบถ้วนคับ');
                 return;
             }
 
-            queuesData[id] = status;
-            localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
-            
-            idField.value = '';
-            statusField.value = '';
-            
-            showModal('สำเร็จ!', `อัพเดทคิว ${id} เรียบร้อยแล้ว`);
-            renderAdminList();
+            // บันทึกขึ้นระบบ Cloud ทันที
+            if (auth && auth.currentUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'queues', id);
+                    await setDoc(docRef, { 
+                        status: status,
+                        timestamp: Date.now()
+                    });
+                    showModal('สำเร็จ!', `บันทึกคิว ${id} ลงระบบออนไลน์เรียบร้อยแล้ว ทุกคนจะเห็นสถานะใหม่ทันที`);
+                    
+                    idField.value = '';
+                    statusField.value = '';
+                } catch (error) {
+                    console.error("Save error:", error);
+                    showModal('ข้อผิดพลาด', 'ไม่สามารถบันทึกขึ้นระบบออนไลน์ได้คับ');
+                }
+            } else {
+                // กรณีทำงานออฟไลน์
+                queuesData[id] = status;
+                idField.value = '';
+                statusField.value = '';
+                renderAdminList();
+                showModal('อัปเดตแบบออฟไลน์', `อัพเดทคิว ${id} แล้ว (ข้อมูลจะหายไปเมื่อโหลดใหม่ เนื่องจากไม่ได้เชื่อมต่อฐานข้อมูลคับ)`);
+            }
         }
 
         function deleteQueue(id) {
-            showModal('ยืนยันการลบ', `คุณต้องการลบคิว ${id} ใช่หรือไม่?`, true, () => {
-                delete queuesData[id];
-                localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
-                renderAdminList();
-                showModal('สำเร็จ', `ลบคิว ${id} ออกจากระบบแล้ว`);
+            showModal('ยืนยันการลบ', `คุณต้องการลบคิว ${id} ออกจากระบบถาวรใช่หรือไม่คับ?`, true, async () => {
+                if (auth && auth.currentUser) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'queues', id);
+                        await deleteDoc(docRef);
+                        showModal('สำเร็จ', `ลบคิว ${id} ออกจากระบบออนไลน์แล้วคับ`);
+                    } catch (error) {
+                        console.error("Delete error:", error);
+                        showModal('ข้อผิดพลาด', 'ไม่สามารถลบข้อมูลออนไลน์ได้คับ');
+                    }
+                } else {
+                    delete queuesData[id];
+                    renderAdminList();
+                }
             });
         }
 
@@ -640,11 +708,11 @@
             
             const keys = Object.keys(queuesData);
             if(keys.length === 0) {
-                listContainer.innerHTML = '<div class="queue-item" style="justify-content: center; color: #888;">ยังไม่มีข้อมูลคิวในระบบ</div>';
+                listContainer.innerHTML = '<div class="queue-item" style="justify-content: center; color: #888;">ยังไม่มีข้อมูลคิวในระบบคับ</div>';
                 return;
             }
 
-            keys.reverse().forEach(key => {
+            keys.sort().forEach(key => {
                 const item = document.createElement('div');
                 item.className = 'queue-item';
                 item.innerHTML = `
@@ -657,15 +725,26 @@
             });
         }
 
-        // Event Listeners for Enter keys
-        document.getElementById('queue-input').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') checkQueue();
-        });
-        document.getElementById('admin-pin').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') loginAdmin();
-        });
-        document.getElementById('admin-queue-status').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') updateQueue();
+        // เชื่อมต่อฟังก์ชันเข้ากับ HTML (บังคับสำหรับ Script type="module")
+        window.checkQueue = checkQueue;
+        window.toggleAdminArea = toggleAdminArea;
+        window.loginAdmin = loginAdmin;
+        window.logoutAdmin = logoutAdmin;
+        window.updateQueue = updateQueue;
+        window.deleteQueue = deleteQueue;
+        window.closeModal = closeModal;
+
+        // เพิ่มการกด Enter ในช่องต่างๆ
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('queue-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') checkQueue();
+            });
+            document.getElementById('admin-pin').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') loginAdmin();
+            });
+            document.getElementById('admin-queue-status').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') updateQueue();
+            });
         });
     </script>
 </body>
