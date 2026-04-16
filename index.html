@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yuki shiro 🎀 | เช็คคิวได้เล้ย</title>
+    <!-- เปลี่ยน Google Fonts เป็น Mitr -->
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #FF85A2;
+            --light-pink: #FFC4D0;
+            --bg-pink: #FFF0F4;
+            --pattern-color: #FFE0E8;
+            --text-dark: #5A3D46;
+            --text-light: #8C6A75;
+            --white: #FFFFFF;
+            --shadow: 0 10px 25px rgba(255, 133, 162, 0.15);
+            --border-radius: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* อัปเดต font-family เป็น Mitr */
+            font-family: 'Mitr', sans-serif;
+            background-color: var(--bg-pink);
+            background-image: radial-gradient(var(--pattern-color) 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: block; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            padding-bottom: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--white);
+            transition: transform 0.3s ease;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--primary-pink), var(--light-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(255, 133, 162, 0.2);
+        }
+
+        .shop-name {
+            font-size: 26px; /* ปรับขนาดขึ้นเล็กน้อยให้เหมาะกับฟอนต์ Mitr */
+            font-weight: 600;
+            color: var(--primary-pink);
+            letter-spacing: 0.5px;
+        }
+
+        .hero {
+            text-align: center;
+            background: linear-gradient(135deg, #FFF9FA, #FFF0F4);
+            border: 2px dashed var(--light-pink);
+        }
+
+        .hero h1 {
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .hero p {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 100px;
+            font-family: 'Mitr', sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-pink), #FF9CB4);
+            color: var(--white);
+            box-shadow: 0 6px 15px rgba(255, 133, 162, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(255, 133, 162, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #F1F5F9;
+            color: var(--text-dark);
+        }
+
+        .queue-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="password"] {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 100px;
+            border: 2px solid var(--pattern-color);
+            background-color: #FAFAFA;
+            font-family: 'Mitr', sans-serif;
+            font-size: 16px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--primary-pink);
+            background-color: var(--white);
+        }
+
+        .btn-search {
+            background-color: var(--light-pink);
+            color: var(--text-dark);
+            width: auto;
+            padding: 14px 24px;
+        }
+
+        .btn-search:active {
+            transform: scale(0.95);
+        }
+
+        .result-box {
+            background-color: var(--bg-pink);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            display: none;
+            border: 1px solid var(--pattern-color);
+        }
+
+        .result-box.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background-color: var(--primary-pink);
+            color: white;
+            border-radius: 100px;
+            font-weight: 500;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .btn-facebook {
+            background: linear-gradient(135deg, #1877F2, #4092FF);
+            color: white;
+            box-shadow: 0 6px 15px rgba(24, 119, 242, 0.2);
+        }
+
+        .admin-toggle {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .admin-toggle a {
+            color: var(--text-light);
+            font-size: 14px;
+            text-decoration: none;
+            border-bottom: 1px dashed var(--text-light);
+            padding: 10px;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        /* Login Section */
+        .admin-login {
+            display: none;
+            background-color: #FFF;
+            border: 2px solid #E2E8F0;
+            text-align: center;
+        }
+
+        /* Admin Panel Section */
+        .admin-panel {
+            display: none;
+            background-color: #F8F9FE;
+            border: 2px dashed #B8C2F2;
+        }
+
+        .admin-panel.active, .admin-login.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .admin-header h2 {
+            color: #5A6A9E;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #EF4444;
+            font-family: 'Mitr', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-form input {
+            border-radius: 12px;
+        }
+
+        .btn-admin {
+            background-color: #5A6A9E;
+            color: white;
+            border-radius: 12px;
+        }
+
+        .queue-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border-top: 1px solid #E2E8F0;
+            padding-top: 15px;
+        }
+
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 15px;
+            border: 1px solid #E2E8F0;
+            align-items: center;
+        }
+
+        .delete-btn {
+            background-color: #FFF0F4;
+            color: #EF4444;
+            border: 1px solid #FFC4D0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 10px;
+            font-family: 'Mitr', sans-serif;
+        }
+
+        /* Custom Modal UI */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); 
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions .btn {
+            padding: 10px;
+            font-size: 15px;
+            border-radius: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo-icon">🎀</div>
+            <div class="shop-name">Yuki Shiro</div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="card hero">
+            <h1>เช็คคิวของทางร้านที่นี่ !</h1>
+            <p>สามารถใส่เลขคิวได้เลยย<br>เช็คจำนวนคิวพิมพ์ YSAM ได้เลย</p>
+            <button class="btn btn-primary" onclick="document.getElementById('queue-input').focus()">
+                🔍 เช็คสถานะคิวงานที่นี่
+            </button>
+        </section>
+
+        <!-- Check Queue Section (Customer) -->
+        <section class="card queue-section">
+            <h2>🏷️ ตรวจสอบสถานะงาน</h2>
+            <div class="input-group">
+                <input type="text" id="queue-input" placeholder="กรอกรหัสคิว เช่น YS01" autocomplete="off">
+                <button class="btn btn-search" onclick="checkQueue()">ค้นหา</button>
+            </div>
+            
+            <div id="result-container" class="result-box">
+                <div id="result-text" style="color: var(--text-dark); font-size: 16px;"></div>
+                <div id="result-status" class="status-badge"></div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="card" style="text-align: center;">
+            <p style="margin-bottom: 15px; font-size: 15px; color: var(--text-light);">
+                ต้องการสั่งทำผลงาน หรือสอบถามเพิ่มเติม?
+            </p>
+            <a href="https://www.facebook.com/ใส่ชื่อเพจของคุณตรงนี้" target="_blank" class="btn btn-facebook">
+                contact facebook
+            </a>
+
+
+        </section>
+
+        <!-- Admin Toggle -->
+        <div class="admin-toggle">
+            <a onclick="toggleAdminArea()">⚙️ For Admin</a>
+        </div>
+
+        <!-- Admin Login Section -->
+        <section id="admin-login" class="card admin-login">
+            <h2 style="font-size: 18px; margin-bottom: 10px; font-weight: 500;">🔒 ยืนยันตัวตนแอดมิน</h2>
+            <p style="font-size: 13px; color: var(--text-light); margin-bottom: 15px;">
+                (ไม่ใช่พื้นที่ในการตรวจสอบคิว <strong>!</strong>)
+            </p>
+            <div class="input-group">
+                <input type="password" id="admin-pin" placeholder="กรอกรหัสผ่าน">
+                <button class="btn btn-search" onclick="loginAdmin()">เข้าสู่ระบบ</button>
+            </div>
+        </section>
+
+        <!-- Admin Panel Section -->
+        <section id="admin-panel" class="card admin-panel">
+            <div class="admin-header">
+                <h2>🛠️ ระบบจัดการคิว</h2>
+                <button class="logout-btn" onclick="logoutAdmin()">ออกจากระบบ</button>
+            </div>
+            <div class="admin-form">
+                <input type="text" id="admin-queue-id" placeholder="รหัสคิว (เช่น P001)">
+                <input type="text" id="admin-queue-status" placeholder="สถานะ (เช่น กำลังจัดทำ, จัดส่งแล้ว)">
+                <button class="btn btn-admin" onclick="updateQueue()">บันทึก / อัพเดทสถานะ</button>
+            </div>
+            
+            <h3 style="font-size: 15px; color: #5A6A9E; margin-bottom: 10px; font-weight: 500;">รายการคิวปัจจุบัน</h3>
+            <div id="queue-list" class="queue-list">
+                <!-- List will be generated here -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Custom Modal -->
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div id="modal-title" class="modal-title">แจ้งเตือน</div>
+            <div id="modal-desc" class="modal-desc">ข้อความรายละเอียด</div>
+            <div class="modal-actions">
+                <button id="modal-cancel-btn" class="btn btn-secondary" style="display:none;" onclick="closeModal()">ยกเลิก</button>
+                <button id="modal-confirm-btn" class="btn btn-primary" onclick="closeModal()">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "PP0214";
+        const defaultQueues = {
+            "P001": "กำลังร่างแบบ 📝",
+            "P002": "กำลังลงสี 🎨",
+            "P003": "จัดส่งแล้ว (TH123456789) 📦"
+        };
+
+        let queuesData = JSON.parse(localStorage.getItem('pinkyCraftQueues'));
+        if (!queuesData) {
+            queuesData = defaultQueues;
+            localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
+        }
+
+        // ---------------- Modal Logic ----------------
+        let confirmActionCallback = null;
+
+        function showModal(title, desc, isConfirm = false, onConfirm = null) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            
+            if(isConfirm) {
+                cancelBtn.style.display = 'block';
+                confirmBtn.innerText = 'ยืนยัน';
+                confirmActionCallback = onConfirm;
+            } else {
+                cancelBtn.style.display = 'none';
+                confirmBtn.innerText = 'ตกลง';
+                confirmActionCallback = null;
+            }
+            document.getElementById('custom-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.remove('active');
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if(confirmActionCallback) confirmActionCallback();
+            else closeModal();
+        });
+
+        // ---------------- Customer Functions ----------------
+        function checkQueue() {
+            const inputField = document.getElementById('queue-input');
+            const inputId = inputField.value.trim().toUpperCase();
+            const resultContainer = document.getElementById('result-container');
+            const resultText = document.getElementById('result-text');
+            const resultStatus = document.getElementById('result-status');
+
+            if (inputId === '') {
+                showModal('ข้อผิดพลาด', 'กรุณากรอกรหัสคิวก่อนนะคะ 🥺');
+                return;
+            }
+
+            resultContainer.classList.remove('active');
+            
+            setTimeout(() => {
+                if (queuesData[inputId]) {
+                    resultText.innerHTML = `สถานะของคิว <strong>${inputId}</strong>`;
+                    resultStatus.innerText = queuesData[inputId];
+                    resultStatus.style.backgroundColor = 'var(--primary-pink)';
+                } else {
+                    resultText.innerHTML = `ไม่พบรหัสคิว <strong>${inputId}</strong>`;
+                    resultStatus.innerText = 'กรุณาตรวจสอบรหัสอีกครั้งค่ะ 😢';
+                    resultStatus.style.backgroundColor = '#9CA3AF';
+                }
+                resultContainer.classList.add('active');
+            }, 50);
+        }
+
+        function openFacebook() {
+            showModal('เปิดแอปพลิเคชัน', 'ระบบจะนำคุณไปยังหน้า Facebook ของทางร้าน (จำลองการทำงาน)');
+        }
+
+        // ---------------- Admin Functions ----------------
+        function toggleAdminArea() {
+            const loginPanel = document.getElementById('admin-login');
+            const adminPanel = document.getElementById('admin-panel');
+            const isLoggedIn = sessionStorage.getItem('pinkyCraftAdminLoggedIn') === 'true';
+
+            let targetElementToScroll = null;
+
+            if (isLoggedIn) {
+                adminPanel.classList.toggle('active');
+                loginPanel.classList.remove('active');
+                if(adminPanel.classList.contains('active')) {
+                    renderAdminList();
+                    targetElementToScroll = adminPanel;
+                }
+            } else {
+                loginPanel.classList.toggle('active');
+                adminPanel.classList.remove('active');
+                if(loginPanel.classList.contains('active')) {
+                    targetElementToScroll = loginPanel;
+                }
+            }
+
+            if (targetElementToScroll) {
+                setTimeout(() => {
+                    targetElementToScroll.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 150);
+            }
+        }
+
+        function loginAdmin() {
+            const pinInput = document.getElementById('admin-pin');
+            if (pinInput.value === ADMIN_PASSWORD) {
+                sessionStorage.setItem('pinkyCraftAdminLoggedIn', 'true');
+                document.getElementById('admin-login').classList.remove('active');
+                
+                const adminPanel = document.getElementById('admin-panel');
+                adminPanel.classList.add('active');
+                
+                pinInput.value = '';
+                renderAdminList();
+                
+                setTimeout(() => {
+                    adminPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            } else {
+                showModal('รหัสผ่านไม่ถูกต้อง', 'กรุณาลองใหม่อีกครั้งค่ะ');
+                pinInput.value = '';
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('pinkyCraftAdminLoggedIn');
+            document.getElementById('admin-panel').classList.remove('active');
+            showModal('ออกจากระบบ', 'ออกจากระบบผู้ดูแลเรียบร้อยแล้วค่ะ');
+        }
+
+        function updateQueue() {
+            const idField = document.getElementById('admin-queue-id');
+            const statusField = document.getElementById('admin-queue-status');
+            const id = idField.value.trim().toUpperCase();
+            const status = statusField.value.trim();
+
+            if (id === '' || status === '') {
+                showModal('ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลรหัสคิวและสถานะให้ครบถ้วนค่ะ');
+                return;
+            }
+
+            queuesData[id] = status;
+            localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
+            
+            idField.value = '';
+            statusField.value = '';
+            
+            showModal('สำเร็จ!', `อัพเดทคิว ${id} เรียบร้อยแล้ว`);
+            renderAdminList();
+        }
+
+        function deleteQueue(id) {
+            showModal('ยืนยันการลบ', `คุณต้องการลบคิว ${id} ใช่หรือไม่?`, true, () => {
+                delete queuesData[id];
+                localStorage.setItem('pinkyCraftQueues', JSON.stringify(queuesData));
+                renderAdminList();
+                showModal('สำเร็จ', `ลบคิว ${id} ออกจากระบบแล้ว`);
+            });
+        }
+
+        function renderAdminList() {
+            const listContainer = document.getElementById('queue-list');
+            listContainer.innerHTML = '';
+            
+            const keys = Object.keys(queuesData);
+            if(keys.length === 0) {
+                listContainer.innerHTML = '<div class="queue-item" style="justify-content: center; color: #888;">ยังไม่มีข้อมูลคิวในระบบ</div>';
+                return;
+            }
+
+            keys.reverse().forEach(key => {
+                const item = document.createElement('div');
+                item.className = 'queue-item';
+                item.innerHTML = `
+                    <div style="flex:1;">
+                        <strong>${key}</strong>: <span style="color:var(--text-light);">${queuesData[key]}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteQueue('${key}')">ลบ</button>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // Event Listeners for Enter keys
+        document.getElementById('queue-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') checkQueue();
+        });
+        document.getElementById('admin-pin').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') loginAdmin();
+        });
+        document.getElementById('admin-queue-status').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') updateQueue();
+        });
+    </script>
+</body>
+</html>
+
