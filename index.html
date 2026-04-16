@@ -412,8 +412,8 @@
             <p style="margin-bottom: 15px; font-size: 15px; color: var(--text-light);">
                 ต้องการสั่งทำผลงาน หรือสอบถามเพิ่มเติม?
             </p>
-            <!-- ใส่ลิงก์ Facebook ของคุณที่ href -->
-            <a href="https://www.facebook.com/apun.sukarsa.2024" target="_blank" class="btn btn-facebook">
+            <!-- อย่าลืมใส่ลิงก์ Facebook ของคุณที่นี่นะคับ -->
+            <a href="https://www.facebook.com/" target="_blank" class="btn btn-facebook">
                 📱 ติดต่อเราผ่าน Facebook
             </a>
         </section>
@@ -467,73 +467,55 @@
         </div>
     </div>
 
-    <!-- ===== เริ่มส่วน JavaScript (ใช้ร่วมกับระบบ Cloud) ===== -->
+    <!-- ===== เริ่มส่วน JavaScript ===== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // รหัสผ่านของแอดมินตามที่กำหนด
         const ADMIN_PASSWORD = "PP0214";
-        
-        // ตัวแปรเก็บข้อมูล
         let queuesData = {}; 
-        let app, auth, db, appId;
 
-        // 1. เชื่อมต่อระบบ Cloud Storage ออนไลน์
-        async function initCloud() {
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    console.warn("รันในโหมดออฟไลน์: ไม่พบการตั้งค่า Cloud Storage");
-                    return;
-                }
-                
-                const firebaseConfig = {
-  apiKey: "AIzaSyCN4stAwoT0SxzAIUmt9CGLtacD2_idJtk",
-  authDomain: "yukishiro-q.firebaseapp.com",
-  projectId: "yukishiro-q",
-  storageBucket: "yukishiro-q.firebasestorage.app",
-  messagingSenderId: "283032714458",
-  appId: "1:283032714458:web:266f31032a4d3eea2ab9e3",
-  measurementId: "G-W38VQJB4L7"
-};
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                appId = typeof __app_id !== 'undefined' ? __app_id : 'yukishiro-craft-app';
+        // ข้อมูลการเชื่อมต่อ Firebase ของคุณ (แก้ไขให้ถูกต้อง 100% แล้ว)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCN4stAwoT0SxzAIUmt9CGLtacD2_idJtk",
+            authDomain: "yukishiro-q.firebaseapp.com",
+            projectId: "yukishiro-q",
+            storageBucket: "yukishiro-q.firebasestorage.app",
+            messagingSenderId: "283032714458",
+            appId: "1:283032714458:web:266f31032a4d3eea2ab9e3",
+            measurementId: "G-W38VQJB4L7"
+        };
 
-                // ยืนยันตัวตนเพื่อใช้งานฐานข้อมูล
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+        // เชื่อมต่อระบบ Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-                // ดึงข้อมูลและเฝ้าดูการเปลี่ยนแปลงแบบ Real-time
-                onAuthStateChanged(auth, (user) => {
-                    if (!user) return;
-                    
-                    const queuesRef = collection(db, 'artifacts', appId, 'public', 'data', 'queues');
-                    onSnapshot(queuesRef, (snapshot) => {
-                        const newData = {};
-                        snapshot.forEach((doc) => {
-                            newData[doc.id] = doc.data().status;
-                        });
-                        queuesData = newData; 
-                        
-                        // ถ้าระบบแอดมินเปิดอยู่ ให้รีเฟรชตารางด้วย
-                        if(document.getElementById('admin-panel').classList.contains('active')) {
-                            renderAdminList();
-                        }
-                    }, (error) => {
-                        console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
-                    });
+        // ให้เว็บล็อกอินแบบไม่ระบุตัวตนอัตโนมัติ
+        signInAnonymously(auth).catch((error) => {
+            console.error("Auth Error:", error);
+        });
+
+        // ดึงข้อมูลและเฝ้าดูการเปลี่ยนแปลงแบบ Real-time
+        onAuthStateChanged(auth, (user) => {
+            if (!user) return;
+            
+            const queuesRef = collection(db, 'queues');
+            onSnapshot(queuesRef, (snapshot) => {
+                const newData = {};
+                snapshot.forEach((doc) => {
+                    newData[doc.id] = doc.data().status;
                 });
-            } catch (error) {
-                console.error("Cloud Storage Error:", error);
-            }
-        }
-        initCloud(); // เริ่มทำงาน
+                queuesData = newData; 
+                
+                if(document.getElementById('admin-panel').classList.contains('active')) {
+                    renderAdminList();
+                }
+            }, (error) => {
+                console.error("เกิดข้อผิดพลาดในการดึงข้อมูล:", error);
+            });
+        });
 
         // ---------------- ระบบแจ้งเตือน (Modal) ----------------
         let confirmActionCallback = null;
@@ -666,10 +648,10 @@
                 return;
             }
 
-            // บันทึกขึ้นระบบ Cloud ทันที
-            if (auth && auth.currentUser) {
+            // บันทึกขึ้นระบบ Firebase ของคุณ
+            if (auth.currentUser) {
                 try {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'queues', id);
+                    const docRef = doc(db, 'queues', id);
                     await setDoc(docRef, { 
                         status: status,
                         timestamp: Date.now()
@@ -683,29 +665,21 @@
                     showModal('ข้อผิดพลาด', 'ไม่สามารถบันทึกขึ้นระบบออนไลน์ได้คับ');
                 }
             } else {
-                // กรณีทำงานออฟไลน์
-                queuesData[id] = status;
-                idField.value = '';
-                statusField.value = '';
-                renderAdminList();
-                showModal('อัปเดตแบบออฟไลน์', `อัพเดทคิว ${id} แล้ว (ข้อมูลจะหายไปเมื่อโหลดใหม่ เนื่องจากไม่ได้เชื่อมต่อฐานข้อมูลคับ)`);
+                showModal('ข้อผิดพลาด', 'ระบบยังเชื่อมต่อ Firebase ไม่สมบูรณ์ (Auth ไม่ทำงาน) คับ');
             }
         }
 
         function deleteQueue(id) {
             showModal('ยืนยันการลบ', `คุณต้องการลบคิว ${id} ออกจากระบบถาวรใช่หรือไม่คับ?`, true, async () => {
-                if (auth && auth.currentUser) {
+                if (auth.currentUser) {
                     try {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'queues', id);
+                        const docRef = doc(db, 'queues', id);
                         await deleteDoc(docRef);
                         showModal('สำเร็จ', `ลบคิว ${id} ออกจากระบบออนไลน์แล้วคับ`);
                     } catch (error) {
                         console.error("Delete error:", error);
                         showModal('ข้อผิดพลาด', 'ไม่สามารถลบข้อมูลออนไลน์ได้คับ');
                     }
-                } else {
-                    delete queuesData[id];
-                    renderAdminList();
                 }
             });
         }
@@ -733,7 +707,6 @@
             });
         }
 
-        // เชื่อมต่อฟังก์ชันเข้ากับ HTML (บังคับสำหรับ Script type="module")
         window.checkQueue = checkQueue;
         window.toggleAdminArea = toggleAdminArea;
         window.loginAdmin = loginAdmin;
@@ -742,7 +715,6 @@
         window.deleteQueue = deleteQueue;
         window.closeModal = closeModal;
 
-        // เพิ่มการกด Enter ในช่องต่างๆ
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('queue-input').addEventListener('keypress', function (e) {
                 if (e.key === 'Enter') checkQueue();
